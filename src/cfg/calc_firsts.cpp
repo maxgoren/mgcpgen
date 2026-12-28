@@ -16,7 +16,7 @@ void  FirstSetCalculator::initFirsts(Grammar& G) {
         if (G.isNullable(nt)) {
             G.firsts[nt].insert(G.symMap.get("#"));
             if (debug_noise) {
-                cout<<"\t \t+ "<<nt<<" is nullable"<<endl;
+                cout<<"\t \t+ "<<G.symMap.name(nt)<<" is nullable"<<endl;
             }
         }
     }

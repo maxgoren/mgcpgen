@@ -81,9 +81,9 @@ void FollowSetCalculator::compute(Grammar& G, Symbol start) {
 void FollowSetCalculator::printFollows(Grammar& G) {
     for (auto f : G.follow) {
         if (G.isNonTerminal(f.first)) {
-            cout<<"Follows("<<f.first<<"): { ";
+            cout<<"Follows("<<G.symMap.name(f.first)<<"): { ";
             for (auto q : f.second) {
-                cout<<q<<" ";
+                cout<<G.symMap.name(q)<<" ";
             }
             cout<<"}"<<endl;
         }

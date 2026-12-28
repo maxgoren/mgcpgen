@@ -17,7 +17,7 @@ void NullableCalculator::compute(Grammar& G) {
                     changed = true;
                     G.nullable[prod.lhs] = true;
                     if (debug_noise) {
-                        cout<<"\t \t+ "<<prod.lhs<<" derives lambda"<<endl;
+                        cout<<"\t \t+ "<<G.symMap.name(prod.lhs)<<" derives lambda"<<endl;
                     }
                     continue;
                 }
@@ -29,7 +29,7 @@ void NullableCalculator::compute(Grammar& G) {
                     changed = true;
                     G.nullable[prod.lhs] = true;
                     if (debug_noise) {
-                        cout<<"\t \t+ "<<prod.lhs<<" derives lambda"<<endl;
+                        cout<<"\t \t+ "<<G.symMap.name(prod.lhs)<<" derives lambda"<<endl;
                     }
                 }
             }
