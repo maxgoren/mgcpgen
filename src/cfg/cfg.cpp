@@ -126,8 +126,10 @@ bool Grammar::readGrammarFile(string filename, bool and_lexer) {
             populateTerminalList(parts[1], and_lexer);
         } else if (parts[0] == "type_returned") {
             returnType = parts[1];
+            cout<<"Set Return Type: "<<returnType;
         } else if (parts[0] == "type_reduced") {
             reduceType = parts[1];
+            cout<<"Set Reduce Type: "<<reduceType<<endl;
         } else if (parts[0] == "set_token_prec") {
             Symbol symbol = symMap.get(parts[1]);
             precedenceMap.insert(make_pair(symbol,OpPrec(symbol,stoi(parts[2]), (parts.size() == 4 ? parts[3]:"none"))));

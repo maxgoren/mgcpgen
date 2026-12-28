@@ -18,7 +18,6 @@ void FileWriter::printPrelude(ostream& ofile) {
     ofile<<"#include <map>\n";
     ofile<<"#include <set>\n";
     ofile<<"#include <functional>\n";
-    ofile<<"#include \"semanticrecord.hpp\"\n";
     ofile<<"using namespace std; \n";
 }
 void FileWriter::printProductions(ostream& os, Grammar& G, string name) {
