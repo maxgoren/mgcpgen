@@ -18,6 +18,7 @@ void FileWriter::printPrelude(ostream& ofile) {
     ofile<<"#include <map>\n";
     ofile<<"#include <set>\n";
     ofile<<"#include <functional>\n";
+    ofile<<"#include \"semanticrecord.hpp\"\n";
     ofile<<"using namespace std; \n";
 }
 void FileWriter::printProductions(ostream& os, Grammar& G, string name) {
@@ -36,7 +37,22 @@ void FileWriter::printProductions(ostream& os, Grammar& G, string name) {
         i++;
     }
     os<<"\n};\n";
+    os<<"const static char* nonTermAsStr[] = {\n";
+    os<<"\t \"$$\", ";
+    i = 0;
+    for (auto t : G.nonterminals) {
+        if (t != G.symMap.get("#")) {
+            os<<'"'<<G.symMap.name(t)<<'"';
+            if (i+1 < G.nonterminals.size())
+                os<<", ";
+            if (i > 1 && i % 5 == 0) 
+                os<<endl<<"\t ";
+        }
+        i++;
+    }
+    os<<"\n};\n";
     os<<"struct Production {\n\t int id;\n\t int lhs;\n\t vector<int> rhs;\n\t string actsym;\n }; "<<endl;
+    os<<"\nstatic const int mgc_pgen_num_prod = "<<G.prodById.size()<<";"<<endl;
     os<<"\nstatic const Production "<<name<<"[] = {\n \t {0, 0, {}, \"\"},\n"<<endl;
     int p = 0;
     for (auto e : G.prodById) {
@@ -85,6 +101,7 @@ void FileWriter::printRow(string tableName, int rowNum, ostream& os, Iterable& r
 }
 
 void FileWriter::printTable(string tableName, ostream& os, vector<int>& realrows) {
+    os<<"\nstatic const int mgc_pgen_num_"<<tableName<<"_rows = "<<realrows.size()<<";"<<endl;
     os<<"\nstatic const int *"<< tableName <<"[] = {\n";
     int i = 0;
     for (auto t : realrows) {
@@ -123,7 +140,7 @@ void FileWriter::printTables(ostream& os, int numStates, Iterable table, string 
 }
 
 void FileWriter::printActionRegistrar(ostream& os, Grammar& G) {
-    os<<"\nstatic const map<string, function<"<<G.returnType<<"(vector<"<<G.returnType<<">&)>> actions = {\n";
+    os<<"\nstatic const map<string, function<"<<G.returnType<<"(vector<"<<G.reduceType<<">&)>> actions = {\n";
     int i = 0;
     for (auto actions : G.actionMap) {
         os<<"\t {\""<<actions.first<<"\","<<actions.second<<"}";

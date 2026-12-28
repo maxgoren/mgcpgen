@@ -62,6 +62,7 @@ struct Grammar {
     SymbolMap symMap;
     Symbol startSym;
     string returnType;
+    string reduceType;
     set<Symbol> terminals;
     set<Symbol> nonterminals;
     map<Symbol, ProductionSet> productions;
