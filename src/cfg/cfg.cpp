@@ -3,18 +3,17 @@ extern "C" {
     #include <mgc/mgclex.h>
 }
 
-vector<string> split(string input, char delim) {
+vector<string> splitOnWhiteSpace(string input) {
     vector<string> result;
     string buffer;
-    for (char c : input) {
-        if (c != delim) {
-            buffer.push_back(c);
-        } else {
-            result.push_back(buffer);
-            buffer.clear();
+    for (int i = 0; i < input.size(); i++) {
+        int lp = i, rp = i;
+        while (rp < input.size() && (input[rp] != ' ' && input[rp] != '\t' && input[rp] != '\n')) rp++;
+        if (rp - lp > 0) {
+            result.push_back(input.substr(lp, (rp-lp)));
+            i = rp;
         }
     }
-    result.push_back(buffer);
     return result;
 }
 
@@ -33,7 +32,7 @@ bool Grammar::isNullable(Symbol nt) {
     return false;
 }
 
-void Grammar::parseProduction(vector<string>& parts, int rulenum) {
+void Grammar::parseProduction(vector<string>& parts, int rulenum, bool include_actsyms) {
     int prodid = symMap.get(parts[0]); 
     nonterminals.insert(prodid);
     ProductionSet ps = productions[prodid];
@@ -57,6 +56,8 @@ void Grammar::parseProduction(vector<string>& parts, int rulenum) {
         } else if (parts[i][0] == '@') {
             actmaybe = symMap.name(s);
             actionMap.insert({parts[i].substr(1), parts[i].substr(1)});
+            if (include_actsyms)
+                ss.push_back(s);
         }
     }
     if (parts[2][0] == '#') ss.clear();
@@ -96,18 +97,18 @@ void Grammar::populateTerminalList(string filename, bool generate) {
             free(tl->symbols[i]);
         }
         free(tl);
-        terminals.insert(symMap.get(GOAL));
-        terminals.insert(symMap.get(EPS));
-        terminals.insert(symMap.get(ACTSYM));
     } else {
         vector<string> syms = readTokenList(filename);
         for (auto symbol : syms) {
             terminals.insert(symMap.get(symbol));
         }
     }
+    terminals.insert(symMap.get(GOAL));
+    terminals.insert(symMap.get(EPS));
+    terminals.insert(symMap.get(ACTSYM));
 }
 
-bool Grammar::readGrammarFile(string filename, bool and_lexer) {
+bool Grammar::readGrammarFile(string filename, bool and_lexer, bool include_actsyms) {
     string buff;
     ifstream infile(filename, ios::in);
     if (!infile.is_open()) {
@@ -121,7 +122,7 @@ bool Grammar::readGrammarFile(string filename, bool and_lexer) {
             buff.pop_back();
         if (buff.empty() || buff == "\n" || (buff[0] == '/' && buff[1] == '/'))
             continue;
-        vector<string> parts = split(buff, ' ');
+        vector<string> parts = splitOnWhiteSpace(buff);
         if (parts[0] == "terminal_list") {
             populateTerminalList(parts[1], and_lexer);
         } else if (parts[0] == "type_returned") {
@@ -134,7 +135,7 @@ bool Grammar::readGrammarFile(string filename, bool and_lexer) {
             Symbol symbol = symMap.get(parts[1]);
             precedenceMap.insert(make_pair(symbol,OpPrec(symbol,stoi(parts[2]), (parts.size() == 4 ? parts[3]:"none"))));
         } else {
-            parseProduction(parts, rulenum);
+            parseProduction(parts, rulenum, include_actsyms);
             rulenum++;
         }
     }

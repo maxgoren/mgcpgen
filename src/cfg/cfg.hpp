@@ -15,7 +15,7 @@ using Symbol = int;
 const string ACTSYM = "@";
 const string EPS = "#";
 const string GOAL = "TK_EOI";
-vector<string> split(string input, char delim);
+vector<string> splitOnWhiteSpace(string input);
 
 struct ProductionSet : vector<Production> {
     ProductionSet(vector<Production> rhs);
@@ -52,8 +52,8 @@ class SymbolMap {
             return next;
         }
         string name(Symbol sym) {
-            if (sym < 0 || sym > idToName.size())
-                return "";
+            if (sym < 0 || sym > idToName.size()-1)
+                return "no good pimpin";
             return idToName[sym];
         }
 };
@@ -76,11 +76,10 @@ struct Grammar {
     bool isNonTerminal(Symbol s);
     bool isTerminal(Symbol s);
     bool isNullable(Symbol nt);
-    bool readGrammarFile(string filename, bool and_lexer);
-    void parseProduction(vector<string>& parts, int rulenum);
+    bool readGrammarFile(string filename, bool and_lexer, bool include_actsyms);
+    void parseProduction(vector<string>& parts, int rulenum, bool include_actsyms);
     void populateTerminalList(string filename, bool generate_lexer);
 };
 
-vector<string> split(string input, char delim);
 
 #endif

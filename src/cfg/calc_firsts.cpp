@@ -72,9 +72,9 @@ void FirstSetCalculator::compute(Grammar& G) {
 void FirstSetCalculator::printFirsts(Grammar& G) {
     for (auto f : G.firsts) {
         if (G.isNonTerminal(f.first)) {
-            cout<<"FIRST("<<f.first<<")"<<": { ";
+            cout<<"FIRST("<<G.symMap.name(f.first)<<")"<<": { ";
             for (auto q : f.second) {
-                cout<<q<<" ";
+                cout<<G.symMap.name(q)<<" ";
             }
             cout<<"}"<<endl;
         }

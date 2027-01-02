@@ -1,0 +1,15 @@
+terminal_list llone.mlex
+sp ::= EXPR TK_EOI
+EXPR ::= TERM EXPRT 	
+EXPRT ::= ADDOP TERM @mkBinOp EXPRT
+EXPRT ::= #
+TERM ::= FACT TERMT
+TERMT ::= MULOP FACT @mkBinOp TERMT
+TERMT ::= # 
+FACT ::= TK_NUM         @mkVal
+FACT ::= TK_ID          @mkVal
+FACT ::= TK_LPAREN EXPR TK_RPAREN @pass
+ADDOP ::= TK_PLUS 
+ADDOP ::= TK_MINUS 
+MULOP ::= TK_MUL 
+MULOP ::= TK_DIV 

@@ -19,7 +19,7 @@ void generate_lr_parser(string arguments, string in_file, string out_file) {
         and_lexer = true;
     }
     cout<<"[*] Reading Grammar File: "<<in_file<<endl;
-    if (G.readGrammarFile(in_file, and_lexer)) {
+    if (G.readGrammarFile(in_file, and_lexer, false)) {
         lrgen.generate(G, out_file);
     } else {
         cout<<"[*] Failed."<<endl;
